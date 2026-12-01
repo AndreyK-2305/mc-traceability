@@ -1,15 +1,19 @@
 server:
-  port: 8081
+  port: 8087
 
 spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/powerup
-    username: root
-    password: 1234
+  application:
+    name: ms-traceability
 
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-appDescription: "Pragma Powerup"
-appVersion: "1.0.0"
+app:
+  description: "Pragma Powerup - Order Traceability Microservice"
+  version: "1.0.0"
+
+aws:
+  dynamodb:
+    endpoint: ${DYNAMODB_ENDPOINT:http://localhost:8000}
+    region: ${DYNAMODB_REGION:us-east-1}
+    table-name: ${DYNAMODB_TABLE_NAME:order_traceability}
+
+internal:
+  traceability-service-token: ${INTERNAL_TRACEABILITY_SERVICE_TOKEN:}
