@@ -3,6 +3,8 @@ package com.pragma.traceability.infrastructure.input.rest;
 import com.pragma.traceability.application.dto.request.RegisterTraceabilityEventRequestDto;
 import com.pragma.traceability.application.handler.ITraceabilityHandler;
 
+import com.pragma.traceability.application.dto.response.OrderTraceabilityResponseDto;
+import com.pragma.traceability.application.dto.response.RestaurantEfficiencyResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -17,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/internal/traceability")
 @Tag(
         name = "Internal Traceability",
-        description = "Internal order event ingestion"
+        description = "Internal order event ingestion and queries"
 )
 public class InternalTraceabilityRestController {
 
@@ -28,6 +30,28 @@ public class InternalTraceabilityRestController {
     ) {
 
         this.handler = handler;
+    }
+
+    @GetMapping("/restaurants/{restaurantId}/efficiency")
+    @Operation(summary = "Read restaurant order efficiency",
+            security = @SecurityRequirement(name = "internalServiceToken"))
+    @ApiResponse(responseCode = "200", description = "Restaurant efficiency, including empty history")
+    @ApiResponse(responseCode = "400", description = "Invalid restaurant ID")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token")
+    public RestaurantEfficiencyResponseDto getEfficiency(@PathVariable("restaurantId") long restaurantId) {
+        return handler.getEfficiency(restaurantId);
+    }
+
+    @GetMapping("/orders/{orderId}")
+    @Operation(summary = "Read order history scoped to the authenticated customer",
+            security = @SecurityRequirement(name = "internalServiceToken"))
+    @ApiResponse(responseCode = "200", description = "Order history")
+    @ApiResponse(responseCode = "400", description = "Invalid order or customer ID")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token")
+    @ApiResponse(responseCode = "404", description = "History missing or belongs to another customer")
+    public OrderTraceabilityResponseDto getOrderTraceability(@PathVariable("orderId") long orderId,
+                                                            @RequestParam("customerId") long customerId) {
+        return handler.getOrderTraceability(orderId, customerId);
     }
 
     @PostMapping("/events")
