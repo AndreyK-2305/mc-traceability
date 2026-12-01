@@ -9,4 +9,6 @@ public interface ITraceabilityPersistencePort {
     void saveEvent(TraceabilityEvent event);
 
     List<TraceabilityEvent> findByOrderId(Long orderId);
+
+    List<TraceabilityEvent> findByRestaurantId(long restaurantId);
 }

@@ -12,6 +12,11 @@ import java.util.List;
 public class TraceabilityUseCase
         implements ITraceabilityServicePort {
 
+    static final Comparator<TraceabilityEvent> HISTORY_ORDER = Comparator
+            .comparing(TraceabilityEvent::occurredAt)
+            .thenComparingInt(event -> transitionOrder(event.newStatus()))
+            .thenComparing(TraceabilityEvent::eventId);
+
     private final ITraceabilityPersistencePort persistencePort;
 
     public TraceabilityUseCase(
@@ -55,14 +60,7 @@ public class TraceabilityUseCase
         }
 
         return events.stream()
-                .sorted(
-                        Comparator
-                                .comparing(TraceabilityEvent::occurredAt)
-                                .thenComparingInt(event ->
-                                        transitionOrder(event.newStatus())
-                                )
-                                .thenComparing(TraceabilityEvent::eventId)
-                )
+                .sorted(HISTORY_ORDER)
                 .toList();
     }
 

@@ -68,6 +68,11 @@ public class SecurityConfiguration {
                                 HttpMethod.POST,
                                 "/internal/traceability/events"
                         ).access((authentication, context) ->
+                                new AuthorizationDecision(authorization.isAuthorized(context.getRequest())))
+                        .requestMatchers(HttpMethod.GET,
+                                "/internal/traceability/restaurants/{restaurantId}/efficiency",
+                                "/internal/traceability/orders/{orderId}"
+                        ).access((authentication, context) ->
                                 new AuthorizationDecision(
                                         authorization.isAuthorized(
                                                 context.getRequest()

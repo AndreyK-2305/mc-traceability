@@ -15,7 +15,6 @@ import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +24,8 @@ import static com.pragma.traceability.infrastructure.out.dynamodb.mapper.Traceab
 @Repository
 public class TraceabilityDynamoDbAdapter
         implements ITraceabilityPersistencePort {
+
+    public static final String RESTAURANT_INDEX = "restaurantId-index";
 
     private final DynamoDbClient dynamoDbClient;
 
@@ -89,15 +90,23 @@ public class TraceabilityDynamoDbAdapter
                 .consistentRead(true)
                 .build();
 
-        List<TraceabilityEvent> events = new ArrayList<>();
+        return query(request);
+    }
 
-        dynamoDbClient.queryPaginator(request)
-                .items()
-                .forEach(item ->
-                        events.add(mapper.toDomain(item))
-                );
+    @Override
+    public List<TraceabilityEvent> findByRestaurantId(long restaurantId) {
+        QueryRequest request = QueryRequest.builder()
+                .tableName(tableName)
+                .indexName(RESTAURANT_INDEX)
+                .keyConditionExpression("restaurantId = :restaurant")
+                .expressionAttributeValues(Map.of(":restaurant",
+                        AttributeValue.builder().n(Long.toString(restaurantId)).build()))
+                .build();
+        return query(request);
+    }
 
-        return List.copyOf(events);
+    private List<TraceabilityEvent> query(QueryRequest request) {
+        return dynamoDbClient.queryPaginator(request).items().stream().map(mapper::toDomain).toList();
     }
 
     private void verifyExistingEvent(

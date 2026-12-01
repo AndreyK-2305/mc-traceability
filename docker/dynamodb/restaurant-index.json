@@ -1,0 +1,9 @@
+[
+  {
+    "Create": {
+      "IndexName": "restaurantId-index",
+      "KeySchema": [{"AttributeName": "restaurantId", "KeyType": "HASH"}],
+      "Projection": {"ProjectionType": "ALL"}
+    }
+  }
+]
