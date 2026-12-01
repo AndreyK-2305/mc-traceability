@@ -8,3 +8,12 @@ spring:
 app:
   description: "Pragma Powerup - Order Traceability Microservice"
   version: "1.0.0"
+
+aws:
+  dynamodb:
+    endpoint: ${DYNAMODB_ENDPOINT:http://localhost:8000}
+    region: ${DYNAMODB_REGION:us-east-1}
+    table-name: ${DYNAMODB_TABLE_NAME:order_traceability}
+
+internal:
+  traceability-service-token: ${INTERNAL_TRACEABILITY_SERVICE_TOKEN:}
