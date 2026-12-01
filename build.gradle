@@ -42,6 +42,13 @@ dependencies {
 	testImplementation 'org.springframework.security:spring-security-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
+	// AWS SDK v2
+	implementation platform('software.amazon.awssdk:bom:2.54.16')
+	implementation 'software.amazon.awssdk:dynamodb'
+
+	// Testcontainers
+	testImplementation 'org.testcontainers:junit-jupiter'
+
 	mockitoAgent('org.mockito:mockito-core') {
 		transitive = false
 	}
